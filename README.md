@@ -12,21 +12,24 @@ This batch ETL pipeline turns five raw CSV files into three reporting tables for
 
 ## What the reports measure
 
-The daily and country reports calculate revenue from full order totals. The product report calculates sales from the individual items in each order.
+The dashboard summarizes **76,690 delivered orders** from the 90,000 orders in the synthetic dataset. The figures below match the dashboard screenshot.
 
-### Daily sales (`daily_sales`)
+| Dashboard metric | Value | How it’s calculated |
+| --- | ---: | --- |
+| Total Revenue | 43,819,055.79 | Sum of the order totals for all delivered orders |
+| Total Orders | 76,690 | Count of distinct delivered order IDs |
+| Average Order Value | 571.38 | Total revenue divided by the number of delivered orders |
 
-Each row shows how much revenue came from orders **placed on a given day**, how many distinct orders customers placed, and how many unique customers placed them. If one customer placed three orders that day and all three were delivered, the report counts **three orders and one customer**.
+### Daily sales trends
 
-[View the daily revenue chart](SCREENSHOTS/DailyRevenue.png)
+The chart compares daily revenue (blue, left axis) with the number of delivered orders (orange, right axis). Both measures use the date customers placed their orders. Revenue and order volume rose together near the end of 2024 and reached higher peaks in late 2025.
 
-### Product performance (`product_performance`)
+![Daily revenue and order volume from 2024 to 2026, showing two year-end spikes](SCREENSHOTS/DailyRevenue.png)
 
-Each row identifies a product by ID, name, and category. **Units sold** adds up the quantities ordered across delivered orders. **Total sales** adds up the line totals for that product. Comparing these measures shows which products sell the most units and which generate the most sales value.
+### Where revenue comes from
 
-### Revenue by country (`country_revenue`)
-
-Each row shows the **number of distinct delivered orders** and the **sum of their order totals** for customers in one country. The report uses the country listed in each customer’s profile. Comparing the two measures shows whether countries with the most orders also generate the most revenue.
+- **Top 10 Products by Revenue** ranks products by the sum of their line totals across delivered orders. Each product receives credit only for its share of each order. **Tundra Hydration Pack (Moss)** generated the most revenue, followed by **Summit Trail Runner (Sand)**.
+- **Revenue by Country** groups full order totals by the country in each customer’s profile. The **United States** generated the most revenue, followed by the **United Kingdom** and **Canada**.
 
 ## How the pipeline works
 
@@ -40,7 +43,11 @@ The pipeline uses a three-layer medallion architecture. Each notebook writes Del
 
 The Silver notebook routes orders with missing IDs, missing dates, or missing or negative totals to `silver.invalid_orders` for review. It also filters out order items with nonpositive quantities or negative line totals. The saved run recorded **90,000 valid orders and 0 invalid orders**.
 
-[View the Databricks job workflow](SCREENSHOTS/EcommerceETLPipelineJob.png)
+### Databricks job run
+
+The `ecommerce_etl_pipeline` job ran ingestion, transformation, and analytics in sequence on Databricks serverless compute. All three tasks succeeded in **1 minute 39 seconds** in the run shown below.
+
+![Successful Databricks job run showing the three connected tasks and execution metrics](SCREENSHOTS/EcommerceETLPipelineJob.png)
 
 ## Run the pipeline
 
